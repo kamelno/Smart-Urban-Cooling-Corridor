@@ -1,19 +1,37 @@
-# Smart Urban Cooling Corridor (SUCC) - System Specification
+# Smart Urban Cooling Corridor
 
-This repository contains the conceptual system architecture and logic specifications for the SUCC 1 km Pilot project designed for Dubai.
+A conceptual design for a closed-loop outdoor cooling corridor that would reuse building air-conditioning condensate and coordinate distributed cooling equipment using local weather and thermal-comfort measurements.
 
-## 🏗️ System Architecture Overview
-The SUCC model is a closed-loop smart city infrastructure that harvests building AC condensate water to drive an autonomous, hybrid outdoor cooling network.
+> **Project status:** design specification only. This repository contains no controller software, firmware, sensor integration, deployment files, or measured pilot results. The values below are proposed operating requirements, not verified system behavior.
 
-## 🖥️ Controller Logic (Pseudocode)
-While the functional production application is pending pilot approval and funding, the core runtime logic of the **Edge-Intelligent Decision Support System (DSS)** is structured as follows:
+## Design concept
 
-- **Inputs:** Real-time Ambient Temperature ($Ta$), Relative Humidity ($RH$), Wind Speed ($W$), and Black Globe Temperature ($Tg$) -> Used to calculate the Universal Thermal Climate Index (UTCI).
-- **Sampling Frequency:** Dynamic polling (15-min intervals during normal operation; switches to 2-min high-frequency mode when UTCI > 46°C).
-- **Fail-Safe Protocol (Stale Data):** If the network connection drops and local nodes receive no cloud data for over 30 minutes, the local hardware automatically overrides and forces a conservative cooling mode to prevent thermal distress.
+```mermaid
+flowchart LR
+    Sensors[Temperature, humidity, wind, globe temperature] --> Controller[Edge decision-support controller]
+    Condensate[Building AC condensate] --> Storage[Water collection and storage]
+    Controller --> Cooling[Hybrid outdoor cooling equipment]
+    Storage --> Cooling
+    Cooling --> Environment[Outdoor corridor]
+    Environment --> Sensors
+```
 
-## 🔮 Phase 2 Machine Learning Roadmap
-Upon successful compilation of 12 months of on-site micro-climate sensor data, a lightweight LSTM (Long Short-Term Memory) neural network will be integrated into the firmware pipeline to allow predictive 2-hour horizon UTCI forecasting, shifting the system from reactive to predictive cooling.
+The proposed controller would use ambient temperature, relative humidity, wind speed, and black-globe temperature to estimate outdoor thermal comfort. A proposed sampling policy is 15-minute polling under normal conditions, increasing to 2-minute intervals above a specified UTCI threshold. If cloud data became stale for more than 30 minutes, local equipment would enter a conservative fallback mode.
 
-## 📑 Project Package
-The full business case, technical SRD, and financial models ($241K CAPEX with 15% Contingency) have been submitted formally for evaluation.
+These are specification targets; no runtime logic is implemented here. Sensor calibration, actuator safety, water quality, power demand, and independent safety review would be prerequisites to a field pilot.
+
+## Proposed machine-learning extension
+
+The concept describes a possible two-hour UTCI forecast using an LSTM after sufficient site sensor history is collected. This model, its training data, and validation results are not included in this repository.
+
+## Contents
+
+This repository currently consists of a system-specification README. It has no executable code, installation steps, dependencies, automated tests, or deployment configuration.
+
+## Suggested next steps
+
+- Convert this concept into a requirements document with measurable acceptance criteria.
+- Define sensor and actuator interfaces, data retention, fail-safe ownership, and manual override procedures.
+- Build a simulation or controller prototype and test stale-data and sensor-failure cases.
+- Validate the thermal-comfort methodology and water-system constraints with qualified domain experts.
+- Report pilot performance only after collecting and analyzing real measurements.
